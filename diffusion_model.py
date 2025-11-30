@@ -214,8 +214,7 @@ class DiffusionModel(nn.Module):
     def get_start_epoch(self, checkpoint_name, file_dir):
         """Returns starting epoch for training"""
         if checkpoint_name:
-            start_epoch = torch.load(os.path.join(file_dir, "checkpoints", checkpoint_name), 
-                                    map_location=torch.device("cpu"))["epoch"] + 1
+            start_epoch = torch.load(os.path.join(file_dir, "checkpoints", checkpoint_name))["epoch"] + 1
         else:
             start_epoch = 0
         return start_epoch
@@ -242,7 +241,7 @@ class DiffusionModel(nn.Module):
     
     def get_ddpm_params_from_checkpoint(self, file_dir, checkpoint_name, device):
         """Returns scheduler variables T, a_t, ab_t, and b_t from checkpoint"""
-        checkpoint = torch.load(os.path.join(file_dir, "checkpoints", checkpoint_name), torch.device("cpu"))
+        checkpoint = torch.load(os.path.join(file_dir, "checkpoints", checkpoint_name), map_location=device) 
         T = checkpoint["timesteps"]
         a_t, b_t, ab_t = self.get_ddpm_noise_schedule(T, checkpoint["beta1"], checkpoint["beta2"], device)
         return T, a_t, b_t, ab_t
@@ -258,15 +257,13 @@ class DiffusionModel(nn.Module):
     def initialize_dataset_name(self, file_dir, checkpoint_name, dataset_name):
         """Initializes dataset name based on checkpoint availability"""
         if checkpoint_name:
-            return torch.load(os.path.join(file_dir, "checkpoints", checkpoint_name), 
-                                    map_location=torch.device("cpu"))["dataset_name"]
+            return torch.load(os.path.join(file_dir, "checkpoints", checkpoint_name))["dataset_name"]
         return dataset_name
     
     def initialize_dataloader(self, dataset, batch_size, checkpoint_name, file_dir):
         """Returns dataloader based on batch-size of checkpoint if present"""
         if checkpoint_name:
-            batch_size = torch.load(os.path.join(file_dir, "checkpoints", checkpoint_name), 
-                                    map_location=torch.device("cpu"))["batch_size"]
+            batch_size = torch.load(os.path.join(file_dir, "checkpoints", checkpoint_name))["batch_size"]
         return DataLoader(dataset, batch_size, True)
     
     def get_masked_context(self, context, p=0.9):

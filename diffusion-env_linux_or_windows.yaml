@@ -1,6 +1,7 @@
 name: diffusion-env
 
 channels:
+  - nvidia
   - pytorch
   - defaults
 
@@ -8,6 +9,6 @@ dependencies:
   - python=3.11
   - pytorch
   - torchvision
-  - cudatoolkit=12.1
+  - pytorch-cuda=12.1
   - matplotlib
   - tqdm
